@@ -1,0 +1,102 @@
+Slip 26 
+1) 
+
+import pandas as pd 
+import numpy as np 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import StandardScaler 
+from sklearn.neighbors import KNeighborsClassifier 
+from sklearn.metrics import accuracy_score 
+import matplotlib.pyplot as plt 
+
+indians-diabetes.data.csv) 
+
+columns = ['Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 
+'Insulin', 'BMI', 'DiabetesPedigreeFunction', 'Age', 'Outcome'] 
+data = pd.read_csv('pima-indians-diabetes.csv', names=columns) 
+
+print("🧾 Dataset Info:") 
+print(data.head(), "\n") 
+ 
+
+X = data.drop('Outcome', axis=1) 
+y = data['Outcome'] 
+ 
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, 
+                                                    test_size=0.2, 
+                                                    random_state=42) 
+ 
+
+scaler = StandardScaler() 
+X_train = scaler.fit_transform(X_train) 
+X_test = scaler.transform(X_test) 
+ 
+
+k_values = range(1, 21) 
+accuracy_scores = [] 
+ 
+for k in k_values: 
+    model = KNeighborsClassifier(n_neighbors=k) 
+    model.fit(X_train, y_train) 
+    y_pred = model.predict(X_test) 
+    accuracy_scores.append(accuracy_score(y_test, y_pred)) 
+ 
+
+plt.figure(figsize=(8, 5)) 
+plt.plot(k_values, accuracy_scores, marker='o', linestyle='--') 
+plt.title("KNN Accuracy vs K Value") 
+plt.xlabel("K Value") 
+plt.ylabel("Accuracy") 
+plt.grid(True) 
+plt.show() 
+
+best_k = k_values[np.argmax(accuracy_scores)] 
+best_accuracy = max(accuracy_scores) 
+print(f"✅ Optimal K value: {best_k}") 
+print(f"🎯 Best Accuracy: {best_accuracy:.3f}\n") 
+
+knn = KNeighborsClassifier(n_neighbors=best_k) 
+knn.fit(X_train, y_train) 
+
+new_patient = np.array([[2, 120, 70, 25, 80, 28.0, 0.45, 32]]) 
+new_patient_scaled = scaler.transform(new_patient) 
+prediction = knn.predict(new_patient_scaled) 
+if prediction[0] == 1: 
+print("🧾 Prediction: The patient is *Diabetic* (1).") 
+else: 
+print("🧾 Prediction: The patient is *Not Diabetic* (0).") 
+
+
+2) 
+ 
+import pandas as pd 
+from mlxtend.frequent_patterns import apriori, association_rules 
+
+dataset = [ 
+['Milk', 'Bread', 'Butter'], 
+['Milk', 'Bread'], 
+['Milk', 'Butter'], 
+['Bread', 'Butter'], 
+['Milk', 'Bread', 'Butter', 'Jam'] 
+] 
+
+from mlxtend.preprocessing import TransactionEncoder 
+te = TransactionEncoder() 
+te_ary = te.fit(dataset).transform(dataset) 
+df = pd.DataFrame(te_ary, columns=te.columns_) 
+print("🛍️ Transaction DataFrame:") 
+print(df, "\n") 
+
+frequent_itemsets = apriori(df, min_support=0.25, use_colnames=True) 
+print("📦 Frequent Itemsets (Support ≥ 0.25):") 
+print(frequent_itemsets, "\n") 
+
+rules = association_rules(frequent_itemsets, metric="lift", min_threshold=1.0) 
+print("🤝 Association Rules (Items Bought Together):") 
+print(rules[['antecedents', 'consequents', 'support', 'confidence', 'lift']], "\n") 
+
+print("🔍 Most Strongly Associated Items:") 
+for idx, row in rules.iterrows(): 
+print(f"{set(row['antecedents'])} → {set(row['consequents'])} " 
+f"(Confidence: {row['confidence']:.2f}, Lift: {row['lift']:.2f})")

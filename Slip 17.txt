@@ -1,0 +1,131 @@
+Slip 17 
+1) 
+ 
+import pandas as pd 
+import numpy as np 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import StandardScaler 
+from sklearn.metrics import accuracy_score, classification_report 
+from sklearn.ensemble import ( 
+RandomForestClassifier, AdaBoostClassifier, 
+GradientBoostingClassifier, VotingClassifier, StackingClassifier 
+) 
+from sklearn.linear_model import LogisticRegression 
+from sklearn.tree import DecisionTreeClassifier 
+from sklearn.svm import SVC 
+
+ 
+column_names = [ 
+'Pregnancies', 'Glucose', 'BloodPressure', 'SkinThickness', 
+'Insulin', 'BMI', 'DiabetesPedigreeFunction', 'Age', 'Outcome' 
+] 
+df = pd.read_csv( 
+"https://raw.githubusercontent.com/jbrownlee/Datasets/master/pima-indians
+diabetes.data.csv", 
+names=column_names 
+) 
+print("🔹 Dataset Loaded Successfully!\n") 
+print(df.head()) 
+
+X = df.drop('Outcome', axis=1) 
+y = df['Outcome'] 
+
+X_train, X_test, y_train, y_test = train_test_split( 
+X, y, test_size=0.2, random_state=42 
+) 
+
+scaler = StandardScaler() 
+X_train = scaler.fit_transform(X_train) 
+X_test = scaler.transform(X_test) 
+ 
+
+ 
+
+model_rf = RandomForestClassifier(n_estimators=100, random_state=42) 
+ 
+model_adaboost = AdaBoostClassifier(n_estimators=100, random_state=42) 
+ 
+model_gb = GradientBoostingClassifier(n_estimators=100, random_state=42) 
+ 
+model_voting = VotingClassifier( 
+    estimators=[ 
+        ('lr', LogisticRegression()), 
+        ('svm', SVC(probability=True)), 
+        ('dt', DecisionTreeClassifier()) 
+    ], 
+    voting='soft' 
+) 
+ 
+model_stacking = StackingClassifier( 
+    estimators=[ 
+        ('rf', RandomForestClassifier(n_estimators=50, random_state=42)), 
+        ('gb', GradientBoostingClassifier(n_estimators=50, random_state=42)) 
+    ], 
+final_estimator=LogisticRegression() 
+) 
+models = { 
+'Random Forest (Bagging)': model_rf, 
+'AdaBoost (Boosting)': model_adaboost, 
+'Gradient Boosting': model_gb, 
+'Voting Classifier': model_voting, 
+'Stacking Classifier': model_stacking 
+} 
+results = {} 
+for name, model in models.items(): 
+model.fit(X_train, y_train) 
+y_pred = model.predict(X_test) 
+acc = accuracy_score(y_test, y_pred) 
+results[name] = acc 
+print(f"\n🔸 {name}") 
+print(f"Accuracy: {acc * 100:.2f}%") 
+print(classification_report(y_test, y_pred)) 
+print("\n📊 Accuracy Comparison of Ensemble Methods:") 
+for name, acc in results.items(): 
+print(f"{name}: {acc * 100:.2f}%") 
+best_model = max(results, key=results.get) 
+print(f"\n🏆 Best Performing Model: {best_model} with Accuracy = {results[best_model] * 
+100:.2f}%") 
+
+
+2) 
+import pandas as pd 
+import numpy as np 
+from sklearn.model_selection import train_test_split 
+from sklearn.linear_model import LinearRegression 
+from sklearn.metrics import mean_squared_error, r2_score 
+data = { 
+'Area': [1500, 1800, 2400, 3000, 3500, 4000, 4100, 4200, 5000, 6000], 
+'Bedrooms': [3, 4, 3, 5, 4, 5, 6, 5, 7, 8], 
+'Age': [10, 15, 5, 20, 8, 12, 6, 9, 3, 2], 
+'Price': [320000, 400000, 460000, 500000, 580000, 620000, 700000, 710000, 800000, 
+950000] 
+} 
+df = pd.DataFrame(data) 
+print("🔹 Original Dataset:") 
+print(df) 
+print("\n🔍 Checking for null values:") 
+print(df.isnull().sum()) 
+X = df[['Area', 'Bedrooms', 'Age']]  # Features 
+y = df['Price']  # Target variable 
+# Step 5: Split the dataset into training and testing data (80-20 ratio) 
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42) 
+model = LinearRegression() 
+model.fit(X_train, y_train) 
+y_pred = model.predict(X_test) 
+mse = mean_squared_error(y_test, y_pred) 
+r2 = r2_score(y_test, y_pred) 
+print("\n📊 Model Evaluation:") 
+print(f"Mean Squared Error (MSE): {mse:.2f}") 
+print(f"R² Score: {r2:.2f}") 
+print("\n📈 Model Coefficients:") 
+coef_df = pd.DataFrame(model.coef_, X.columns, columns=['Coefficient']) 
+print(coef_df) 
+print(f"Intercept: {model.intercept_:.2f}") 
+new_house = pd.DataFrame({ 
+'Area': [3500], 
+'Bedrooms': [4], 
+'Age': [10] 
+}) 
+predicted_price = model.predict(new_house)[0] 
+print(f"\n🏠 Predicted Price for house (3500 sqft, 4 bedrooms, 10 years old): 
+${predicted_price:,.2f}")

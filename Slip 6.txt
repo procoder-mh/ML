@@ -1,0 +1,107 @@
+Slip 6 
+1) 
+
+import numpy as np 
+import pandas as pd 
+import matplotlib.pyplot as plt 
+from sklearn.datasets import fetch_openml 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import PolynomialFeatures, StandardScaler 
+from sklearn.linear_model import LinearRegression 
+from sklearn.metrics import mean_squared_error, r2_score 
+
+boston = fetch_openml(name="boston", version=1, as_frame=True) 
+df = boston.frame 
+print("🔹 First 5 Rows of the Dataset:") 
+print(df.head()) 
+
+ 
+X = df[['RM']]     
+y = df['MEDV']     
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42) 
+
+degree = 3   # Polynomial degree (you can try 2, 3, 4) 
+poly = PolynomialFeatures(degree=degree) 
+X_poly_train = poly.fit_transform(X_train) 
+X_poly_test = poly.transform(X_test) 
+
+scaler = StandardScaler() 
+X_poly_train = scaler.fit_transform(X_poly_train) 
+X_poly_test = scaler.transform(X_poly_test) 
+
+model = LinearRegression() 
+model.fit(X_poly_train, y_train) 
+
+y_pred = model.predict(X_poly_test) 
+
+mse = mean_squared_error(y_test, y_pred) 
+r2 = r2_score(y_test, y_pred) 
+print("\n📈 Model Performance:") 
+print(f"Mean Squared Error: {mse:.2f}") 
+print(f"R² Score: {r2:.2f}") 
+ 
+plt.figure(figsize=(8,5)) 
+plt.scatter(X, y, color='lightblue', label='Actual Data') 
+# Sort values for smooth curve 
+X_grid = np.arange(min(X['RM']), max(X['RM']), 0.1).reshape(-1, 1) 
+X_grid_poly = poly.transform(X_grid) 
+X_grid_poly = scaler.transform(X_grid_poly) 
+y_grid_pred = model.predict(X_grid_poly) 
+plt.plot(X_grid, y_grid_pred, color='red', linewidth=2, label=f'Polynomial Regression (Degree 
+{degree})') 
+plt.title("Polynomial Regression on Boston Housing Dataset") 
+plt.xlabel("Average Number of Rooms (RM)") 
+plt.ylabel("Median House Value (MEDV)") 
+plt.legend() 
+plt.show() 
+
+2) 
+
+import pandas as pd 
+import matplotlib.pyplot as plt 
+from sklearn.cluster import KMeans 
+from sklearn.preprocessing import StandardScaler 
+
+df = pd.read_csv("employees.csv") 
+print("🔹 First 5 Rows of Dataset:") 
+print(df.head()) 
+ 
+print("\n🔍 Checking for Missing Values:") 
+print(df.isnull().sum()) 
+
+df = df.dropna() 
+# Select numeric features for clustering 
+X = df[['Age', 'Experience', 'Income']] 
+# Scale the data (important for K-Means) 
+scaler = StandardScaler() 
+X_scaled = scaler.fit_transform(X) 
+ 
+inertia = [] 
+K = range(1, 10) 
+for k in K: 
+kmeans = KMeans(n_clusters=k, random_state=42) 
+kmeans.fit(X_scaled) 
+inertia.append(kmeans.inertia_) 
+# Plot Elbow Curve 
+plt.figure(figsize=(7,4)) 
+plt.plot(K, inertia, 'bo-') 
+plt.title('Elbow Method for Optimal k') 
+plt.xlabel('Number of Clusters') 
+plt.ylabel('Inertia') 
+plt.show() 
+ 
+kmeans = KMeans(n_clusters=3, random_state=42) 
+df['Cluster'] = kmeans.fit_predict(X_scaled) 
+
+print("\n📊 Cluster Centers (Scaled Values):") 
+print(kmeans.cluster_centers_) 
+print("\n🔹 Sample Clustered Data:") 
+print(df[['Age', 'Experience', 'Income', 'Cluster']].head(10)) 
+
+plt.figure(figsize=(8,5)) 
+plt.scatter(df['Income'], df['Age'], c=df['Cluster'], cmap='rainbow', edgecolor='k') 
+plt.title('Employee Clusters by Income and Age') 
+plt.xlabel('Annual Income') 
+plt.ylabel('Age') 
+plt.show() 

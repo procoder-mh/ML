@@ -1,0 +1,103 @@
+Slip 18 
+1) 
+
+import pandas as pd 
+import numpy as np 
+from sklearn.datasets import load_diabetes 
+from sklearn.cluster import KMeans 
+from sklearn.preprocessing import StandardScaler 
+import matplotlib.pyplot as plt 
+diabetes = load_diabetes() 
+X = pd.DataFrame(diabetes.data, columns=diabetes.feature_names) 
+print("🔹 First 5 records of the dataset:") 
+print(X.head()) 
+print("\n🔍 Checking for missing/null values:") 
+print(X.isnull().sum()) 
+
+scaler = StandardScaler() 
+X_scaled = scaler.fit_transform(X) 
+
+inertia = [] 
+K = range(1, 10) 
+for k in K: 
+model = KMeans(n_clusters=k, random_state=42) 
+model.fit(X_scaled) 
+inertia.append(model.inertia_) 
+
+plt.figure(figsize=(7,5)) 
+plt.plot(K, inertia, 'bo-') 
+plt.title('Elbow Method for Optimal k') 
+plt.xlabel('Number of Clusters (k)') 
+plt.ylabel('Inertia') 
+plt.grid(True) 
+plt.show() 
+
+kmeans = KMeans(n_clusters=3, random_state=42) 
+kmeans.fit(X_scaled) 
+
+X['Cluster'] = kmeans.labels_ 
+
+print("\n📊 Cluster Centers (scaled values):") 
+print(kmeans.cluster_centers_) 
+print("\n🔹 Cluster assignment count:") 
+print(X['Cluster'].value_counts()) 
+
+plt.figure(figsize=(7,5)) 
+plt.scatter(X['bmi'], X['bp'], c=X['Cluster'], cmap='viridis', s=50) 
+plt.title('K-Means Clustering on Diabetes Data (BMI vs BP)') 
+plt.xlabel('BMI') 
+plt.ylabel('Blood Pressure') 
+plt.colorbar(label='Cluster') 
+plt.show() 
+
+2) 
+
+import pandas as pd 
+import numpy as np 
+import matplotlib.pyplot as plt 
+from sklearn.linear_model import LinearRegression 
+from sklearn.preprocessing import PolynomialFeatures 
+
+data = { 
+'Level': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 
+'Salary': [45000, 50000, 60000, 80000, 110000,  
+150000, 200000, 300000, 500000, 1000000] 
+} 
+dataset = pd.DataFrame(data) 
+print("🔹 Salary Positions Dataset:") 
+print(dataset) 
+
+X = dataset[['Level']]    
+y = dataset['Salary']     
+
+lin_reg = LinearRegression() 
+lin_reg.fit(X, y) 
+
+poly_feat = PolynomialFeatures(degree=4) 
+X_poly = poly_feat.fit_transform(X) 
+poly_reg = LinearRegression() 
+poly_reg.fit(X_poly, y) 
+
+plt.figure(figsize=(8,5)) 
+plt.scatter(X, y, color='red', label='Actual Data') 
+plt.plot(X, lin_reg.predict(X), color='blue', label='Linear Regression') 
+plt.plot(X, poly_reg.predict(X_poly), color='green', label='Polynomial Regression (deg=4)') 
+plt.title('Salary vs Position Level') 
+plt.xlabel('Position Level') 
+plt.ylabel('Salary') 
+plt.legend() 
+plt.show() 
+
+level_11 = np.array([[11]]) 
+level_12 = np.array([[12]]) 
+
+pred_lin_11 = lin_reg.predict(level_11)[0] 
+pred_lin_12 = lin_reg.predict(level_12)[0] 
+
+pred_poly_11 = poly_reg.predict(poly_feat.transform(level_11))[0] 
+pred_poly_12 = poly_reg.predict(poly_feat.transform(level_12))[0] 
+print("\n📊 Predicted Salaries:") 
+print(f"Linear Regression Prediction for Level 11: ₹{pred_lin_11:,.2f}") 
+print(f"Linear Regression Prediction for Level 12: ₹{pred_lin_12:,.2f}") 
+print(f"Polynomial Regression Prediction for Level 11: ₹{pred_poly_11:,.2f}") 
+print(f"Polynomial Regression Prediction for Level 12: ₹{pred_poly_12:,.2f}")

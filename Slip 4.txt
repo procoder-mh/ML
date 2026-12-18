@@ -1,0 +1,85 @@
+Slip 4 
+1) 
+
+import pandas as pd 
+import matplotlib.pyplot as plt 
+from sklearn.cluster import KMeans 
+from sklearn.preprocessing import StandardScaler 
+ 
+df = pd.read_csv("Mall_Customers.csv") 
+print("🔹 First 5 rows of dataset:") 
+print(df.head()) 
+ 
+X = df[['Annual Income (k$)', 'Spending Score (1-100)']] 
+
+scaler = StandardScaler() 
+X_scaled = scaler.fit_transform(X) 
+
+inertia = [] 
+for k in range(1, 11): 
+kmeans = KMeans(n_clusters=k, init='k-means++', random_state=42) 
+kmeans.fit(X_scaled) 
+inertia.append(kmeans.inertia_) 
+plt.figure(figsize=(8,5)) 
+plt.plot(range(1, 11), inertia, marker='o') 
+plt.title('Elbow Method to Find Optimal K') 
+plt.xlabel('Number of Clusters (k)') 
+plt.ylabel('Inertia') 
+plt.show() 
+ 
+# From the Elbow curve, k ≈ 5 is usually ideal 
+kmeans = KMeans(n_clusters=5, init='k-means++', random_state=42) 
+df['Cluster'] = kmeans.fit_predict(X_scaled) 
+print("\n✅ Cluster Labels Assigned:") 
+print(df.head()) 
+ 
+plt.figure(figsize=(8,6)) 
+plt.scatter(X_scaled[:, 0], X_scaled[:, 1], c=df['Cluster'], cmap='viridis', s=80) 
+plt.title('K-Means Clustering - Mall Customers') 
+plt.xlabel('Annual Income (scaled)') 
+plt.ylabel('Spending Score (scaled)') 
+plt.colorbar(label='Cluster') 
+plt.show() 
+
+print("\n📊 Cluster Centers (scaled values):") 
+print(kmeans.cluster_centers_) 
+
+2) 
+
+import pandas as pd 
+import matplotlib.pyplot as plt 
+from sklearn.model_selection import train_test_split 
+from sklearn.linear_model import LinearRegression 
+from sklearn.metrics import mean_squared_error, r2_score 
+
+data = { 
+'Area': [1000, 1200, 1500, 1800, 2000, 2300, 2500, 2700, 3000, 3500], 
+'Price': [150000, 165000, 180000, 210000, 220000, 250000, 270000, 295000, 310000, 
+340000] 
+} 
+df = pd.DataFrame(data) 
+print("🔹 House Dataset:") 
+print(df) 
+ 
+X = df[['Area']]  
+y = df['Price']  
+ 
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42) 
+ 
+model = LinearRegression() 
+model.fit(X_train, y_train) 
+ 
+y_pred = model.predict(X_test) 
+
+print("\n📈 Model Performance:") 
+print(f"Mean Squared Error: {mean_squared_error(y_test, y_pred):.2f}") 
+print(f"R² Score: {r2_score(y_test, y_pred):.2f}") 
+ 
+plt.figure(figsize=(8,5)) 
+plt.scatter(X, y, color='blue', label='Actual Prices') 
+plt.plot(X, model.predict(X), color='red', linewidth=2, label='Regression Line') 
+plt.title('Simple Linear Regression - House Price Prediction') 
+plt.xlabel('Area (sq. ft)') 
+plt.ylabel('Price (USD)') 
+plt.legend() 
+plt.show() 

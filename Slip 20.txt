@@ -1,0 +1,112 @@
+Slip 20 
+1) 
+ 
+import pandas as pd 
+import numpy as np 
+from sklearn.model_selection import train_test_split 
+from sklearn.linear_model import Ridge, Lasso 
+from sklearn.metrics import mean_squared_error, r2_score 
+import matplotlib.pyplot as plt 
+
+dataset = pd.DataFrame({ 
+'RM': [3.5, 4.2, 4.8, 5.0, 5.5, 6.0, 6.5, 7.0, 7.5, 8.0], 
+'Price': [180000, 200000, 230000, 250000, 280000, 
+310000, 340000, 370000, 400000, 430000] 
+}) 
+print("🔹 Boston Housing Dataset:") 
+print(dataset) 
+
+X = dataset[['RM']] 
+y = dataset['Price'] 
+
+X_train, X_test, y_train, y_test = train_test_split( 
+X, y, test_size=0.2, random_state=42 
+) 
+
+ridge_model = Ridge(alpha=1.0) 
+lasso_model = Lasso(alpha=0.1) 
+
+ridge_model.fit(X_train, y_train) 
+lasso_model.fit(X_train, y_train) 
+
+ridge_pred = ridge_model.predict(X_test) 
+lasso_pred = lasso_model.predict(X_test) 
+
+ridge_r2 = r2_score(y_test, ridge_pred) 
+lasso_r2 = r2_score(y_test, lasso_pred) 
+ridge_mse = mean_squared_error(y_test, ridge_pred) 
+lasso_mse = mean_squared_error(y_test, lasso_pred) 
+print("\n📊 Model Evaluation:") 
+print(f"Ridge Regression R² Score: {ridge_r2:.4f}") 
+print(f"Lasso Regression R² Score: {lasso_r2:.4f}") 
+print(f"Ridge MSE: {ridge_mse:.2f}") 
+print(f"Lasso MSE: {lasso_mse:.2f}") 
+
+new_house = np.array([[5]]) 
+ridge_price = ridge_model.predict(new_house)[0] 
+lasso_price = lasso_model.predict(new_house)[0] 
+print("\n🏠 Predicted Price for House with 5 Rooms:") 
+print(f"Ridge Regression Prediction: ₹{ridge_price:,.2f}") 
+print(f"Lasso Regression Prediction: ₹{lasso_price:,.2f}") 
+
+plt.figure(figsize=(8,5)) 
+plt.scatter(X, y, color='red', label='Actual Data') 
+plt.plot(X, ridge_model.predict(X), color='blue', label='Ridge Regression') 
+plt.plot(X, lasso_model.predict(X), color='green', linestyle='--', label='Lasso Regression') 
+plt.title('Ridge vs Lasso Regression (Boston Housing)') 
+plt.xlabel('Average Number of Rooms (RM)') 
+plt.ylabel('Price') 
+plt.legend() 
+plt.show() 
+
+
+2) 
+import pandas as pd 
+from sklearn.preprocessing import LabelEncoder 
+from sklearn.tree import DecisionTreeClassifier, plot_tree 
+import matplotlib.pyplot as plt 
+
+data = { 
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast', 
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'], 
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool', 
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'], 
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal', 
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'], 
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'], 
+    'PlayTennis': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes', 
+                   'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No'] 
+} 
+ 
+dataset = pd.DataFrame(data) 
+print("🎾 Original Play Tennis Dataset:") 
+print(dataset) 
+ 
+le = LabelEncoder() 
+for column in dataset.columns: 
+    dataset[column] = le.fit_transform(dataset[column]) 
+ 
+print("\n🔢 Encoded Dataset:") 
+print(dataset) 
+ 
+X = dataset[['Outlook', 'Temperature', 'Humidity', 'Wind']] 
+y = dataset['PlayTennis'] 
+ 
+model = DecisionTreeClassifier(criterion='entropy', random_state=0) 
+model.fit(X, y) 
+ 
+ 
+sample = [[2, 0, 0, 1]]   # (values may vary based on encoding) 
+prediction = model.predict(sample) 
+print("\n🔮 Prediction for sample (Sunny, Cool, High, Strong):", "Play" if prediction[0] == 1 
+else "Don’t Play") 
+ 
+plt.figure(figsize=(12,6)) 
+plot_tree(model, 
+          feature_names=['Outlook', 'Temperature', 'Humidity', 'Wind'], 
+          class_names=['No', 'Yes'], 
+          filled=True, 
+          rounded=True) 
+plt.title("Decision Tree for Play Tennis") 
+plt.show() 

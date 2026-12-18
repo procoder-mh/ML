@@ -1,0 +1,86 @@
+Slip 28 
+1) 
+ 
+from sklearn.datasets import fetch_20newsgroups 
+from sklearn.model_selection import train_test_split 
+from sklearn.feature_extraction.text import TfidfVectorizer 
+from sklearn.naive_bayes import MultinomialNB 
+from sklearn.metrics import classification_report, accuracy_score 
+
+print("📦 Loading 20 Newsgroups dataset...") 
+newsgroups = fetch_20newsgroups(subset='all') 
+print(f"✅ Total Documents: {len(newsgroups.data)}") 
+print(f"🗂️ Available Categories:\n{newsgroups.target_names}\n") 
+
+X_train, X_test, y_train, y_test = train_test_split( 
+newsgroups.data, newsgroups.target, test_size=0.2, random_state=42 
+) 
+
+vectorizer = TfidfVectorizer(stop_words='english', max_df=0.5) 
+X_train_tfidf = vectorizer.fit_transform(X_train) 
+X_test_tfidf = vectorizer.transform(X_test) 
+
+model = MultinomialNB() 
+model.fit(X_train_tfidf, y_train) 
+
+y_pred = model.predict(X_test_tfidf) 
+
+print("📊 Model Evaluation:") 
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.4f}\n") 
+print("Classification Report:\n", classification_report(y_test, y_pred)) 
+
+sample_news = [ 
+"The government passed a new bill in the parliament today about environmental policy.", 
+"NVIDIA released a new graphics card with improved AI capabilities.", 
+"The Lakers defeated the Celtics in a thrilling basketball match last night." 
+] 
+sample_tfidf = vectorizer.transform(sample_news) 
+predicted_categories = model.predict(sample_tfidf) 
+print("\n📰 Predictions for Custom News Articles:") 
+for text, cat in zip(sample_news, predicted_categories): 
+print(f"News: {text}\n➡️ Predicted Category: {newsgroups.target_names[cat]}\n") 
+
+
+
+2) 
+
+from sklearn.datasets import load_iris 
+from sklearn.model_selection import train_test_split 
+from sklearn.svm import SVC 
+from sklearn.metrics import accuracy_score, classification_report 
+
+iris = load_iris() 
+X = iris.data 
+y = iris.target 
+print("✅ Iris dataset loaded successfully!") 
+print("Features:", iris.feature_names) 
+print("Target classes:", iris.target_names, "\n") 
+
+X_train, X_test, y_train, y_test = train_test_split( 
+X, y, test_size=0.2, random_state=42 
+) 
+
+kernels = ['linear', 'poly', 'rbf', 'sigmoid'] 
+accuracies = {} 
+for kernel in kernels: 
+model = SVC(kernel=kernel) 
+model.fit(X_train, y_train) 
+y_pred = model.predict(X_test) 
+acc = accuracy_score(y_test, y_pred) 
+accuracies[kernel] = acc 
+print(f"🔹 Kernel: {kernel}") 
+print(f"Accuracy: {acc:.4f}") 
+print("Classification Report:\n", classification_report(y_test, y_pred), "\n") 
+
+print("📊 Accuracy comparison for all kernels:") 
+for k, v in accuracies.items(): 
+print(f"{k} kernel → Accuracy: {v:.4f}") 
+
+sample_input = [[5.4, 3.9, 1.7, 0.4]]  # example input values 
+best_kernel = max(accuracies, key=accuracies.get)  # choose best performing kernel 
+best_model = SVC(kernel=best_kernel) 
+best_model.fit(X, y) 
+predicted_class = best_model.predict(sample_input) 
+print("\n🌸 New Input:", sample_input) 
+print(f"➡️ Predicted Flower Type: {iris.target_names[predicted_class[0]]}") 
+print(f"(Using best kernel: {best_kernel})")

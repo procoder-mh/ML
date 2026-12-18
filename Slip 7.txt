@@ -1,0 +1,64 @@
+Slip 7 
+1) 
+ 
+import pandas as pd 
+import matplotlib.pyplot as plt 
+from sklearn.linear_model import LinearRegression 
+
+df = pd.read_csv("Salary_positions.csv") 
+print("🔹 First 5 Rows of the Dataset:") 
+print(df.head()) 
+ 
+X = df[['Level']]     
+y = df['Salary']       
+ 
+model = LinearRegression() 
+model.fit(X, y) 
+
+predicted_salary = model.predict([[11], [12]]) 
+print("\n💼 Predicted Salaries:") 
+print(f"Level 11 Employee Salary: ${predicted_salary[0]:.2f}") 
+print(f"Level 12 Employee Salary: ${predicted_salary[1]:.2f}") 
+
+plt.scatter(X, y, color='blue', label='Actual Data') 
+plt.plot(X, model.predict(X), color='red', linewidth=2, label='Regression Line') 
+plt.title('Salary vs Level (Simple Linear Regression)') 
+plt.xlabel('Employee Level') 
+plt.ylabel('Salary') 
+plt.legend() 
+plt.show() 
+
+2) 
+
+import pandas as pd 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import LabelEncoder 
+from sklearn.naive_bayes import GaussianNB 
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report 
+
+df = pd.read_csv("Weather.csv") 
+print("🔹 First 5 Rows of Dataset:") 
+print(df.head()) 
+
+le = LabelEncoder() 
+for col in df.columns: 
+df[col] = le.fit_transform(df[col]) 
+print("\n✅ Encoded Dataset:") 
+print(df.head()) 
+
+X = df[['Outlook', 'Temperature', 'Humidity', 'Windy']] 
+y = df['Play'] 
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42) 
+
+model = GaussianNB() 
+model.fit(X_train, y_train) 
+ 
+y_pred = model.predict(X_test) 
+
+print("\n📈 Model Evaluation:") 
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.2f}") 
+print("\nConfusion Matrix:") 
+print(confusion_matrix(y_test, y_pred)) 
+print("\nClassification Report:") 
+print(classification_report(y_test, y_pred))

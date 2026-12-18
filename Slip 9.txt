@@ -1,0 +1,106 @@
+Slip 9 
+1) 
+
+import pandas as pd 
+import numpy as np 
+import matplotlib.pyplot as plt 
+from sklearn.model_selection import train_test_split 
+from sklearn.linear_model import Ridge, Lasso 
+from sklearn.metrics import mean_squared_error, r2_score 
+
+data = pd.read_csv("boston_houses.csv") 
+print("🔹 First 5 rows of the dataset:") 
+print(data.head()) 
+ 
+df = data[['RM', 'Price']] 
+
+print("\nChecking for missing values:") 
+print(df.isnull().sum()) 
+df = df.dropna()  # remove any null rows 
+ 
+X = df[['RM']].values 
+y = df['Price'].values 
+
+X_train, X_test, y_train, y_test = train_test_split( 
+X, y, test_size=0.2, random_state=42 
+) 
+
+ridge = Ridge(alpha=1.0) 
+ridge.fit(X_train, y_train) 
+# Predict using Ridge 
+y_pred_ridge = ridge.predict(X_test) 
+
+lasso = Lasso(alpha=0.1) 
+lasso.fit(X_train, y_train) 
+# Predict using Lasso 
+y_pred_lasso = lasso.predict(X_test) 
+ 
+print("\n📊 Ridge Regression Results:") 
+print("MSE:", mean_squared_error(y_test, y_pred_ridge)) 
+print("R2 Score:", r2_score(y_test, y_pred_ridge)) 
+print("\n📊 Lasso Regression Results:") 
+print("MSE:", mean_squared_error(y_test, y_pred_lasso)) 
+print("R2 Score:", r2_score(y_test, y_pred_lasso)) 
+
+rooms = np.array([[5]])  # 5 rooms 
+ridge_pred = ridge.predict(rooms)[0] 
+lasso_pred = lasso.predict(rooms)[0] 
+print(f"\n🏠 Predicted Price for house with 5 rooms:") 
+print(f"Using Ridge Regression: ${ridge_pred:.2f}") 
+print(f"Using Lasso Regression: ${lasso_pred:.2f}") 
+ 
+plt.figure(figsize=(8, 6)) 
+plt.scatter(X, y, color='blue', label='Actual Data', alpha=0.5) 
+plt.plot(X_test, y_pred_ridge, color='red', label='Ridge Regression Line', linewidth=2) 
+plt.plot(X_test, y_pred_lasso, color='green', label='Lasso Regression Line', linewidth=2) 
+plt.title("Ridge vs Lasso Regression (Boston Housing)") 
+plt.xlabel("Average Number of Rooms (RM)") 
+plt.ylabel("House Price") 
+plt.legend() 
+plt.show() 
+
+2) 
+
+ 
+import pandas as pd 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import StandardScaler 
+from sklearn.svm import SVC 
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report 
+import matplotlib.pyplot as plt 
+import seaborn as sns 
+
+data = pd.read_csv("UniversalBank.csv") 
+print("🔹 First 5 Rows of Dataset:") 
+print(data.head()) 
+
+
+data = data.drop(['ID', 'ZIP Code'], axis=1) 
+ 
+X = data.drop(['Personal Loan'], axis=1) 
+y = data['Personal Loan'] 
+
+X_train, X_test, y_train, y_test = train_test_split( 
+X, y, test_size=0.2, random_state=42 
+) 
+ 
+scaler = StandardScaler() 
+X_train_scaled = scaler.fit_transform(X_train) 
+X_test_scaled = scaler.transform(X_test) 
+
+svm_linear = SVC(kernel='linear', random_state=42) 
+svm_linear.fit(X_train_scaled, y_train) 
+ 
+y_pred = svm_linear.predict(X_test_scaled) 
+ 
+print("\n✅ Model Evaluation Results:") 
+print("Accuracy:", accuracy_score(y_test, y_pred)) 
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred)) 
+print("\nClassification Report:\n", classification_report(y_test, y_pred)) 
+
+plt.figure(figsize=(6,4)) 
+sns.heatmap(confusion_matrix(y_test, y_pred), annot=True, fmt='d', cmap='Blues') 
+plt.title("Confusion Matrix - Linear SVM (UniversalBank)") 
+plt.xlabel("Predicted") 
+plt.ylabel("Actual") 
+plt.show()

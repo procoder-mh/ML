@@ -1,0 +1,79 @@
+Slip 23 
+1) 
+
+import pandas as pd 
+import numpy as np 
+import matplotlib.pyplot as plt 
+from sklearn.linear_model import LinearRegression 
+from sklearn.preprocessing import PolynomialFeatures 
+from sklearn.metrics import r2_score 
+
+df = pd.read_csv("Salary_positions.csv") 
+
+X = df[['Level']].values 
+y = df['Salary'].values 
+
+lin_reg = LinearRegression() 
+lin_reg.fit(X, y) 
+
+poly_feat = PolynomialFeatures(degree=4) 
+X_poly = poly_feat.fit_transform(X) 
+poly_reg = LinearRegression() 
+poly_reg.fit(X_poly, y) 
+
+plt.scatter(X, y, color='red', label='Actual Data') 
+
+plt.plot(X, lin_reg.predict(X), color='blue', label='Linear Regression') 
+
+X_grid = np.arange(min(X), max(X), 0.1).reshape(-1, 1) 
+plt.plot(X_grid, poly_reg.predict(poly_feat.transform(X_grid)), color='green', 
+label='Polynomial Regression') 
+plt.title('Linear vs Polynomial Regression (Salary vs Level)') 
+plt.xlabel('Position Level') 
+plt.ylabel('Salary') 
+plt.legend() 
+plt.show() 
+
+level_11 = np.array([[11]]) 
+level_12 = np.array([[12]]) 
+lin_pred_11 = lin_reg.predict(level_11)[0] 
+lin_pred_12 = lin_reg.predict(level_12)[0] 
+poly_pred_11 = poly_reg.predict(poly_feat.transform(level_11))[0] 
+poly_pred_12 = poly_reg.predict(poly_feat.transform(level_12))[0] 
+print("📊 Prediction Results:") 
+print(f"Linear Regression - Level 11 Salary: {lin_pred_11:.2f}") 
+print(f"Linear Regression - Level 12 Salary: {lin_pred_12:.2f}") 
+print(f"Polynomial Regression - Level 11 Salary: {poly_pred_11:.2f}") 
+print(f"Polynomial Regression - Level 12 Salary: {poly_pred_12:.2f}") 
+
+r2_lin = r2_score(y, lin_reg.predict(X)) 
+r2_poly = r2_score(y, poly_reg.predict(X_poly)) 
+print("\n📈 Model Accuracy Comparison:") 
+print(f"R² Score (Linear Regression): {r2_lin:.4f}") 
+print(f"R² Score (Polynomial Regression): {r2_poly:.4f}") 
+if r2_poly > r2_lin: 
+print("\n✅ Polynomial Regression fits the data more accurately.") 
+else: 
+print("\n✅ Simple Linear Regression fits the data more accurately.") 
+
+2) 
+
+import pandas as pd 
+data = { 
+'Name': ['Amit', 'Riya', 'Suresh', None, 'Priya', 'Kiran'], 
+'Age': [25, None, 30, 28, None, 22], 
+'City': ['Pune', 'Mumbai', None, 'Delhi', 'Pune', 'Chennai'] 
+} 
+df = pd.DataFrame(data) 
+print("🧾 Original Dataset:") 
+print(df) 
+
+print("\n🔍 Checking for Null Values:") 
+print(df.isnull().sum()) 
+
+clean_df = df.dropna() 
+print("\n✅ Dataset after Removing Null Values:") 
+print(clean_df) 
+
+clean_df.to_csv("Cleaned_Dataset.csv", index=False) 
+print("\n💾 Cleaned dataset saved as 'Cleaned_Dataset.csv'") 

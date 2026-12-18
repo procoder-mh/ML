@@ -1,0 +1,75 @@
+Slip 24 
+1) 
+
+import pandas as pd 
+from sklearn.model_selection import train_test_split 
+from sklearn.tree import DecisionTreeClassifier, plot_tree 
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report 
+import matplotlib.pyplot as plt 
+
+df = pd.read_csv("banknote_authentication.csv") 
+print("🧾 First 5 Records of Dataset:") 
+print(df.head()) 
+
+X = df.drop('class', axis=1) 
+y = df['class'] 
+
+X_train, X_test, y_train, y_test = train_test_split( 
+X, y, test_size=0.3, random_state=42 
+) 
+
+model = DecisionTreeClassifier(criterion='entropy', random_state=42) 
+model.fit(X_train, y_train) 
+
+y_pred = model.predict(X_test) 
+
+print("\n✅ Model Evaluation:") 
+print("Accuracy:", accuracy_score(y_test, y_pred)) 
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred)) 
+print("\nClassification Report:\n", classification_report(y_test, y_pred)) 
+
+plt.figure(figsize=(12, 8)) 
+plot_tree(model, feature_names=X.columns, class_names=['Forged', 'Genuine'], 
+filled=True, rounded=True, fontsize=10) 
+plt.title("Decision Tree - Banknote Authentication") 
+plt.show() 
+
+
+2) 
+ 
+import pandas as pd 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import LabelEncoder, StandardScaler 
+from sklearn.svm import SVC 
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report 
+
+df = pd.read_csv("UniversalBank.csv") 
+print("🧾 First 5 records of the dataset:") 
+print(df.head()) 
+
+df = df.drop(columns=['ID', 'ZIP Code'], errors='ignore') 
+
+'CreditCard') 
+label_enc = LabelEncoder() 
+for col in df.select_dtypes(include=['object']).columns: 
+df[col] = label_enc.fit_transform(df[col]) 
+
+
+X = df.drop('Personal Loan', axis=1) 
+y = df['Personal Loan'] 
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42) 
+
+scaler = StandardScaler() 
+X_train = scaler.fit_transform(X_train) 
+X_test = scaler.transform(X_test) 
+
+svm_model = SVC(kernel='linear', random_state=42) 
+svm_model.fit(X_train, y_train) 
+
+y_pred = svm_model.predict(X_test) 
+
+print("\n✅ Model Evaluation Results:") 
+print("Accuracy:", accuracy_score(y_test, y_pred)) 
+print("\nConfusion Matrix:\n", confusion_matrix(y_test, y_pred)) 
+print("\nClassification Report:\n", classification_report(y_test, y_pred)) 

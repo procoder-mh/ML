@@ -1,0 +1,89 @@
+Slip 14 
+1) 
+
+import numpy as np 
+import matplotlib.pyplot as plt 
+from tensorflow.keras.datasets import mnist 
+from tensorflow.keras.utils import to_categorical 
+from tensorflow.keras.models import Sequential 
+from tensorflow.keras.layers import Conv2D, MaxPooling2D, Flatten, Dense, Dropout 
+from tensorflow.keras.preprocessing import image 
+
+(x_train, y_train), (x_test, y_test) = mnist.load_data() 
+print(f"Training data shape: {x_train.shape}") 
+print(f"Testing data shape: {x_test.shape}") 
+  
+x_train = x_train.reshape(x_train.shape[0], 28, 28, 1) 
+x_test = x_test.reshape(x_test.shape[0], 28, 28, 1) 
+# Normalize pixel values (0–255 → 0–1) 
+x_train = x_train.astype('float32') / 255.0 
+x_test = x_test.astype('float32') / 255.0 
+# One-hot encode target labels 
+y_train = to_categorical(y_train, 10) 
+y_test = to_categorical(y_test, 10) 
+
+model = Sequential() 
+
+model.add(Conv2D(32, kernel_size=(3,3), activation='relu', input_shape=(28,28,1))) 
+model.add(MaxPooling2D(pool_size=(2,2))) 
+model.add(Conv2D(64, kernel_size=(3,3), activation='relu')) 
+model.add(MaxPooling2D(pool_size=(2,2))) 
+
+model.add(Flatten()) 
+model.add(Dense(128, activation='relu')) 
+model.add(Dropout(0.3)) 
+model.add(Dense(10, activation='softmax'))  # 10 output classes (digits 0–9) 
+
+model.compile(optimizer='adam', loss='categorical_crossentropy', metrics=['accuracy']) 
+
+print("\n🚀 Training CNN model on MNIST dataset...") 
+history = model.fit(x_train, y_train, validation_split=0.1, epochs=5, batch_size=128, 
+verbose=1) 
+
+test_loss, test_acc = model.evaluate(x_test, y_test) 
+print(f"\n✅ Test Accuracy: {test_acc * 100:.2f}%") 
+
+model.save("mnist_cnn_model.h5") 
+print("\n💾 Model saved as mnist_cnn_model.h5") 
+
+img_path = "digit.png"  # Replace with your image filename 
+try: 
+img = image.load_img(img_path, color_mode='grayscale', target_size=(28, 28)) 
+img_array = image.img_to_array(img) 
+img_array = 255 - img_array  # invert if background is white 
+img_array = img_array / 255.0 
+img_array = np.expand_dims(img_array, axis=0)  # reshape to (1, 28, 28, 1) 
+prediction = model.predict(img_array) 
+predicted_digit = np.argmax(prediction) 
+plt.imshow(img, cmap='gray') 
+plt.title(f"Predicted Digit: {predicted_digit}") 
+plt.axis('off') 
+plt.show() 
+print(f"\n🎯 The model predicts this digit as: {predicted_digit}") 
+except FileNotFoundError: 
+print("\n⚠️ No image found. Please place an image named 'digit.png' in the working 
+directory.") 
+
+2) 
+ 
+import pandas as pd 
+data = { 
+'Name': ['John', 'Sara', 'Mike', 'Lina', None, 'Alex'], 
+'Age': [25, None, 30, 22, 27, None], 
+'City': ['New York', 'Paris', None, 'London', 'Tokyo', 'Berlin'], 
+'Salary': [50000, 60000, None, 55000, 52000, 58000] 
+} 
+
+df = pd.DataFrame(data) 
+print("🔹 Original Dataset:") 
+print(df) 
+
+print("\n🔍 Checking for Null Values:") 
+print(df.isnull()) 
+
+print("\n📊 Count of Null Values per Column:") 
+print(df.isnull().sum()) 
+ 
+df_cleaned = df.dropna() 
+print("\n✅ Cleaned Dataset (Null Values Removed):") 
+print(df_cleaned)

@@ -1,0 +1,123 @@
+Slip 27 
+1) 
+ 
+import pandas as pd 
+import numpy as np 
+from sklearn.model_selection import train_test_split 
+from sklearn.linear_model import LinearRegression 
+from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score 
+ 
+data = { 
+'Area': [1400, 1600, 1700, 1875, 1100, 1550, 2350, 2450, 1425, 1700], 
+'Bedrooms': [3, 3, 3, 4, 2, 3, 4, 4, 3, 3], 
+'Age': [10, 5, 7, 2, 20, 4, 3, 5, 8, 7], 
+'Price': [245000, 312000, 279000, 308000, 199000, 219000, 405000, 324000, 319000, 
+255000] 
+} 
+df = pd.DataFrame(data) 
+print("🏘️ Dataset Preview:\n", df, "\n") 
+
+X = df[['Area', 'Bedrooms', 'Age']] 
+y = df['Price'] 
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, 
+                                                    test_size=0.2, 
+                                                    random_state=42) 
+ 
+
+model = LinearRegression() 
+model.fit(X_train, y_train) 
+ 
+
+y_pred = model.predict(X_test) 
+ 
+
+comparison = pd.DataFrame({'Actual Price': y_test, 'Predicted Price': y_pred}) 
+print("📊 Actual vs Predicted Prices:\n", comparison, "\n") 
+ 
+
+mae = mean_absolute_error(y_test, y_pred) 
+mse = mean_squared_error(y_test, y_pred) 
+r2 = r2_score(y_test, y_pred) 
+ 
+print("📈 Model Performance Metrics:") 
+print(f"Mean Absolute Error (MAE): {mae:.2f}") 
+print(f"Mean Squared Error (MSE): {mse:.2f}") 
+print(f"R² Score: {r2:.3f}\n") 
+ 
+new_house = np.array([[1800, 3, 5]]) 
+predicted_price = model.predict(new_house) 
+print(f"🏡 Predicted Price for House (Area=1800, Bedrooms=3, Age=5): 
+${predicted_price[0]:.2f}") 
+
+
+2) 
+
+import pandas as pd 
+import numpy as np 
+import matplotlib.pyplot as plt 
+from sklearn.linear_model import LinearRegression 
+from sklearn.preprocessing import PolynomialFeatures 
+from sklearn.metrics import r2_score 
+
+data = pd.read_csv("Salary_positions.csv") 
+print("📂 Dataset Preview:") 
+print(data.head(), "\n") 
+
+X = data[['Level']].values 
+y = data['Salary'].values 
+
+lin_reg = LinearRegression() 
+lin_reg.fit(X, y) 
+
+poly_features = PolynomialFeatures(degree=4) 
+X_poly = poly_features.fit_transform(X) 
+poly_reg = LinearRegression() 
+poly_reg.fit(X_poly, y) 
+
+level_11 = np.array([[11]]) 
+level_12 = np.array([[12]]) 
+salary_lin_11 = lin_reg.predict(level_11)[0] 
+salary_lin_12 = lin_reg.predict(level_12)[0] 
+salary_poly_11 = poly_reg.predict(poly_features.transform(level_11))[0] 
+salary_poly_12 = poly_reg.predict(poly_features.transform(level_12))[0] 
+
+y_pred_lin = lin_reg.predict(X) 
+y_pred_poly = poly_reg.predict(X_poly) 
+r2_lin = r2_score(y, y_pred_lin) 
+r2_poly = r2_score(y, y_pred_poly) 
+
+print("📈 Model Performance Comparison:") 
+print(f"R² (Simple Linear Regression): {r2_lin:.4f}") 
+print(f"R² (Polynomial Regression): {r2_poly:.4f}\n") 
+if r2_poly > r2_lin: 
+print("✅ Polynomial Regression fits the data more accurately!\n") 
+else: 
+print("✅ Simple Linear Regression fits the data more accurately!\n") 
+print(f"💰 Predicted Salaries:") 
+print(f"Level 11 (Linear): ₹{salary_lin_11:,.2f}") 
+print(f"Level 11 (Polynomial): ₹{salary_poly_11:,.2f}") 
+print(f"Level 12 (Linear): ₹{salary_lin_12:,.2f}") 
+print(f"Level 12 (Polynomial): ₹{salary_poly_12:,.2f}") 
+
+plt.figure(figsize=(10,5)) 
+
+plt.subplot(1,2,1) 
+plt.scatter(X, y, color='red', label='Actual Data') 
+plt.plot(X, lin_reg.predict(X), color='blue', label='Linear Regression') 
+plt.title('Simple Linear Regression') 
+plt.xlabel('Employee Level') 
+plt.ylabel('Salary') 
+plt.legend() 
+
+plt.subplot(1,2,2) 
+plt.scatter(X, y, color='red', label='Actual Data') 
+X_grid = np.arange(min(X), max(X), 0.1).reshape(-1, 1) 
+plt.plot(X_grid, poly_reg.predict(poly_features.transform(X_grid)), 
+color='green', label='Polynomial Regression') 
+plt.title('Polynomial Linear Regression (Degree=4)') 
+plt.xlabel('Employee Level') 
+plt.ylabel('Salary') 
+plt.legend() 
+plt.tight_layout() 
+plt.show()

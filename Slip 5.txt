@@ -1,0 +1,94 @@
+Slip 5 
+1) 
+
+import pandas as pd 
+import matplotlib.pyplot as plt 
+from sklearn.model_selection import train_test_split 
+from sklearn.linear_model import LinearRegression 
+from sklearn.metrics import mean_squared_error, r2_score 
+ 
+
+df = pd.read_csv("FuelConsumption.csv") 
+print("🔹 First 5 Rows of Dataset:") 
+print(df.head()) 
+
+
+cdf = df[['ENGINESIZE', 'CYLINDERS', 'FUELCONSUMPTION_COMB', 'CO2EMISSIONS']] 
+print("\n🔹 Selected Columns:") 
+print(cdf.head()) 
+ 
+X = cdf[['ENGINESIZE', 'CYLINDERS', 'FUELCONSUMPTION_COMB']]  # Independent variables 
+y = cdf['CO2EMISSIONS']                                        
+ 
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42) 
+ 
+model = LinearRegression() 
+model.fit(X_train, y_train) 
+ 
+y_pred = model.predict(X_test) 
+
+print("\n📈 Model Evaluation:") 
+print(f"Mean Squared Error: {mean_squared_error(y_test, y_pred):.2f}") 
+print(f"R² Score: {r2_score(y_test, y_pred):.2f}") 
+
+print("\n⚙️ Regression Coefficients:") 
+print(f"Intercept: {model.intercept_:.2f}") 
+print(f"Coefficients: {list(zip(X.columns, model.coef_))}") 
+ 
+plt.figure(figsize=(8,5)) 
+plt.scatter(y_test, y_pred, color='blue', edgecolor='k') 
+plt.plot([y.min(), y.max()], [y.min(), y.max()], color='red', linewidth=2) 
+plt.title('Actual vs Predicted CO₂ Emissions') 
+plt.xlabel('Actual CO₂ Emissions') 
+plt.ylabel('Predicted CO₂ Emissions') 
+plt.show() 
+
+2) 
+
+import pandas as pd 
+from sklearn.datasets import load_iris 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import StandardScaler 
+from sklearn.neighbors import KNeighborsClassifier 
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report 
+import seaborn as sns 
+import matplotlib.pyplot as plt 
+ 
+iris = load_iris() 
+# Create DataFrame for better readability 
+df = pd.DataFrame(data=iris.data, columns=iris.feature_names) 
+df['species'] = iris.target 
+df['species'] = df['species'].map({0: 'setosa', 1: 'versicolor', 2: 'virginica'}) 
+print("🔹 First 5 Rows of Dataset:") 
+print(df.head()) 
+
+X = iris.data       
+# Sepal length, Sepal width, Petal length, Petal width 
+y = iris.target     # Target (species) 
+ 
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42) 
+ 
+scaler = StandardScaler() 
+X_train = scaler.fit_transform(X_train) 
+X_test = scaler.transform(X_test) 
+ 
+k = 5   # You can adjust this value 
+model = KNeighborsClassifier(n_neighbors=k) 
+model.fit(X_train, y_train) 
+
+y_pred = model.predict(X_test) 
+ 
+print("\n📈 Model Evaluation:") 
+print(f"Accuracy: {accuracy_score(y_test, y_pred):.2f}") 
+print("\nClassification Report:") 
+print(classification_report(y_test, y_pred, target_names=iris.target_names)) 
+ 
+cm = confusion_matrix(y_test, y_pred) 
+plt.figure(figsize=(5,4)) 
+sns.heatmap(cm, annot=True, cmap='Blues', xticklabels=iris.target_names, 
+yticklabels=iris.target_names) 
+plt.title('Confusion Matrix - KNN (Iris Dataset)') 
+plt.xlabel('Predicted') 
+plt.ylabel('Actual') 
+plt.show() 

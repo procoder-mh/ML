@@ -1,0 +1,115 @@
+Slip 19 
+1) 
+ 
+import pandas as pd 
+import numpy as np 
+import matplotlib.pyplot as plt 
+from sklearn.linear_model import LinearRegression 
+from sklearn.preprocessing import PolynomialFeatures 
+from sklearn.metrics import r2_score 
+
+
+dataset = pd.DataFrame({ 
+'Level': [1, 2, 3, 4, 5, 6, 7, 8, 9, 10], 
+'Salary': [45000, 50000, 60000, 80000, 110000, 
+150000, 200000, 300000, 500000, 1000000] 
+}) 
+print("🔹 Salary Positions Dataset:") 
+print(dataset) 
+
+X = dataset[['Level']] 
+y = dataset['Salary'] 
+
+lin_reg = LinearRegression() 
+lin_reg.fit(X, y) 
+
+poly_feat = PolynomialFeatures(degree=4) 
+X_poly = poly_feat.fit_transform(X) 
+poly_reg = LinearRegression() 
+poly_reg.fit(X_poly, y) 
+
+y_pred_lin = lin_reg.predict(X) 
+y_pred_poly = poly_reg.predict(X_poly) 
+
+r2_lin = r2_score(y, y_pred_lin) 
+r2_poly = r2_score(y, y_pred_poly) 
+print("\n📊 Model Evaluation (R² Score):") 
+print(f"Simple Linear Regression R²: {r2_lin:.4f}") 
+print(f"Polynomial Regression R² (degree=4): {r2_poly:.4f}") 
+if r2_poly > r2_lin: 
+print("\n✅ Polynomial Regression fits the data more accurately.") 
+else: 
+print("\n✅ Simple Linear Regression fits the data more accurately.") 
+
+plt.figure(figsize=(8,5)) 
+plt.scatter(X, y, color='red', label='Actual Data') 
+plt.plot(X, y_pred_lin, color='blue', label='Simple Linear Regression') 
+plt.plot(X, y_pred_poly, color='green', label='Polynomial Regression (deg=4)') 
+plt.title('Salary vs Position Level') 
+plt.xlabel('Position Level') 
+plt.ylabel('Salary') 
+plt.legend() 
+plt.show() 
+
+level_11 = np.array([[11]]) 
+level_12 = np.array([[12]]) 
+
+pred_lin_11 = lin_reg.predict(level_11)[0] 
+pred_lin_12 = lin_reg.predict(level_12)[0] 
+pred_poly_11 = poly_reg.predict(poly_feat.transform(level_11))[0] 
+pred_poly_12 = poly_reg.predict(poly_feat.transform(level_12))[0] 
+print("\n💰 Salary Predictions:") 
+print(f"Level 11 (Linear Regression): ₹{pred_lin_11:,.2f}") 
+print(f"Level 12 (Linear Regression): ₹{pred_lin_12:,.2f}") 
+print(f"Level 11 (Polynomial Regression): ₹{pred_poly_11:,.2f}") 
+print(f"Level 12 (Polynomial Regression): ₹{pred_poly_12:,.2f}") 
+ 
+ 
+2) 
+ 
+
+import pandas as pd 
+from sklearn.model_selection import train_test_split 
+from sklearn.preprocessing import LabelEncoder 
+from sklearn.naive_bayes import GaussianNB 
+from sklearn.metrics import accuracy_score, confusion_matrix, classification_report 
+ 
+data = { 
+    'Outlook': ['Sunny', 'Sunny', 'Overcast', 'Rain', 'Rain', 'Rain', 'Overcast', 
+                'Sunny', 'Sunny', 'Rain', 'Sunny', 'Overcast', 'Overcast', 'Rain'], 
+    'Temperature': ['Hot', 'Hot', 'Hot', 'Mild', 'Cool', 'Cool', 'Cool', 
+                    'Mild', 'Cool', 'Mild', 'Mild', 'Mild', 'Hot', 'Mild'], 
+    'Humidity': ['High', 'High', 'High', 'High', 'Normal', 'Normal', 'Normal', 
+                 'High', 'Normal', 'Normal', 'Normal', 'High', 'Normal', 'High'], 
+    'Wind': ['Weak', 'Strong', 'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 
+             'Weak', 'Weak', 'Weak', 'Strong', 'Strong', 'Weak', 'Strong'], 
+    'PlayTennis': ['No', 'No', 'Yes', 'Yes', 'Yes', 'No', 'Yes', 
+'No', 'Yes', 'Yes', 'Yes', 'Yes', 'Yes', 'No'] 
+} 
+df = pd.DataFrame(data) 
+print("🔹 Weather Forecast Dataset:") 
+print(df) 
+
+le = LabelEncoder() 
+for col in df.columns: 
+df[col] = le.fit_transform(df[col]) 
+print("\n🔹 Encoded Dataset:") 
+print(df) 
+
+X = df[['Outlook', 'Temperature', 'Humidity', 'Wind']]  # Independent features 
+y = df['PlayTennis']                                   
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=42) 
+
+model = GaussianNB() 
+model.fit(X_train, y_train) 
+
+y_pred = model.predict(X_test) 
+
+accuracy = accuracy_score(y_test, y_pred) 
+cm = confusion_matrix(y_test, y_pred) 
+print("\n📊 Confusion Matrix:") 
+print(cm) 
+print("\n✅ Accuracy:", round(accuracy * 100, 2), "%") 
+print("\n📄 Classification Report:") 
+print(classification_report(y_test, y_pred)) 

@@ -1,0 +1,119 @@
+Slip 29 
+1) 
+
+from sklearn.datasets import load_iris 
+from sklearn.decomposition import PCA 
+from sklearn.model_selection import train_test_split 
+from sklearn.svm import SVC 
+from sklearn.metrics import accuracy_score 
+import matplotlib.pyplot as plt 
+
+iris = load_iris() 
+X = iris.data         
+y = iris.target       
+
+print("✅ Iris dataset loaded successfully!") 
+print("Original data shape:", X.shape) 
+
+pca = PCA(n_components=2) 
+X_pca = pca.fit_transform(X) 
+print("Reduced data shape after PCA:", X_pca.shape) 
+print("Explained Variance Ratio:", pca.explained_variance_ratio_) 
+
+X_train, X_test, y_train, y_test = train_test_split(X_pca, y, test_size=0.2, random_state=42) 
+
+model = SVC(kernel='rbf', gamma='auto') 
+model.fit(X_train, y_train) 
+
+y_pred = model.predict(X_test) 
+accuracy = accuracy_score(y_test, y_pred) 
+print(f"\n📊 Model Accuracy on PCA-reduced data: {accuracy:.4f}") 
+
+new_flower = [[5.4, 3.9, 1.7, 0.4]] 
+new_flower_pca = pca.transform(new_flower) 
+prediction = model.predict(new_flower_pca) 
+print(f"\n🌸 New flower measurement: {new_flower}") 
+print(f"➡️ Predicted Flower Type: {iris.target_names[prediction[0]]}") 
+
+plt.figure(figsize=(8,6)) 
+for i, target_name in enumerate(iris.target_names): 
+plt.scatter(X_pca[y==i, 0], X_pca[y==i, 1], label=target_name) 
+plt.xlabel("Principal Component 1") 
+plt.ylabel("Principal Component 2") 
+plt.title("Iris Dataset Visualization after PCA (2D)") 
+plt.legend() 
+plt.grid(True) 
+plt.show() 
+
+
+2) 
+
+import pandas as pd 
+import numpy as np 
+import matplotlib.pyplot as plt 
+from sklearn.cluster import KMeans 
+from sklearn.preprocessing import StandardScaler 
+from sklearn.metrics import silhouette_score 
+
+data = { 
+'EmployeeID': range(1, 11), 
+'Age': [25, 30, 22, 35, 40, 26, 28, 50, 45, 32], 
+'Experience(yrs)': [1, 5, 2, 8, 12, 3, 4, 20, 15, 6], 
+'Income': [25000, 40000, 27000, 52000, 80000, 30000, 38000, 120000, 95000, 45000] 
+} 
+df = pd.DataFrame(data) 
+print("✅ Original Dataset:") 
+print(df, "\n") 
+
+print("Checking for missing values:\n", df.isnull().sum(), "\n") 
+df = df.dropna()  # drop rows with null values if any 
+
+X = df[['Age', 'Experience(yrs)', 'Income']] 
+
+scaler = StandardScaler() 
+X_scaled = scaler.fit_transform(X) 
+
+inertia = [] 
+K = range(1, 10) 
+for k in K: 
+kmeans = KMeans(n_clusters=k, random_state=42) 
+kmeans.fit(X_scaled) 
+inertia.append(kmeans.inertia_) 
+plt.figure(figsize=(8, 5)) 
+plt.plot(K, inertia, 'bo-', linewidth=2) 
+plt.title("Elbow Method for Optimal k") 
+plt.xlabel("Number of clusters (k)") 
+plt.ylabel("Inertia / SSE") 
+plt.grid(True) 
+plt.show() 
+
+silhouette_scores = [] 
+for k in range(2, 10): 
+kmeans = KMeans(n_clusters=k, random_state=42) 
+kmeans.fit(X_scaled) 
+score = silhouette_score(X_scaled, kmeans.labels_) 
+silhouette_scores.append(score) 
+print(f"Silhouette Score for k={k}: {score:.4f}") 
+best_k = range(2, 10)[np.argmax(silhouette_scores)] 
+print(f"\n📊 Best k based on Silhouette Score: {best_k}") 
+plt.figure(figsize=(8, 5)) 
+plt.plot(range(2, 10), silhouette_scores, 'go-', linewidth=2) 
+plt.title("Silhouette Scores for Different k") 
+plt.xlabel("Number of clusters (k)") 
+plt.ylabel("Silhouette Score") 
+plt.grid(True) 
+plt.show() 
+
+kmeans = KMeans(n_clusters=best_k, random_state=42) 
+df['Cluster'] = kmeans.fit_predict(X_scaled) 
+
+print("\n🧾 Clustered Employee Data:") 
+print(df[['EmployeeID', 'Age', 'Experience(yrs)', 'Income', 'Cluster']]) 
+
+plt.figure(figsize=(8, 6)) 
+plt.scatter(X_scaled[:, 0], X_scaled[:, 2], c=df['Cluster'], cmap='rainbow') 
+plt.title("Employee Clusters by Age and Income (Standardized)") 
+plt.xlabel("Age (scaled)") 
+plt.ylabel("Income (scaled)") 
+plt.grid(True) 
+plt.show()
